@@ -2,7 +2,8 @@
 
 **Multi-modality Graph Representation Learning for Malignant Cell Identification from scRNA-seq using DeepMalignant**
 
-> 📄 Preprint: **
+> 📄 Preprint: https://www.biorxiv.org/content/10.64898/2026.06.29.734828v1
+
 
 ---
 
