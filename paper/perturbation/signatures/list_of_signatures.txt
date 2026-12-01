@@ -1,0 +1,16 @@
+From cancerSEA 
+
+Cell Cycle
+DNA damage
+DNA Repair
+Invasion
+
+From 10 pathway-based hallmarks
+
+Evading Growth Supressors
+Enabling Replicative Immortality
+Genome Instability and Mutation
+Resisting Cell Death
+
+From Ecotyper
+Normal-enriced [downregulated]
