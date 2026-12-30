@@ -83,7 +83,7 @@ def cluster_stat(x: np.ndarray, stat: str) -> float:
 # -------------------------
 def fit_2comp_gmm_1d(x: np.ndarray, seed: int = 0) -> GaussianMixture:
     x = x.reshape(-1, 1).astype(np.float64)
-    gmm = GaussianMixture(n_components=2, covariance_type="full", random_state=seed)
+    gmm = GaussianMixture(n_init=10, n_components=2, covariance_type="tied", random_state=seed)
     gmm.fit(x)
     return gmm
 
@@ -184,7 +184,9 @@ def main():
                     choices=["per_segment_median", "per_segment_mean", "none"])
     ap.add_argument("--cna_burden_mode", default="mean_abs", choices=["mean_abs", "mean_sq"])
     ap.add_argument("--cluster_stat", default="median", choices=["median", "mean"])
-    ap.add_argument("--log1p_cna", action="store_true")
+    ap.add_argument("--log1p_cna", dest="log1p_cna", action="store_true", default=True,
+                    help="log(1+b) transform of per-cell CNA burden (Methods; default on).")
+    ap.add_argument("--no_log1p_cna", dest="log1p_cna", action="store_false")
     ap.add_argument("--tumor_posterior_thr", type=float, default=0.5)
 
     # Auto refine policy

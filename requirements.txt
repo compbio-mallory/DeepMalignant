@@ -1,0 +1,7 @@
+tensorflow==2.6.2
+numpy==1.19.5
+scipy==1.9.1
+pandas==1.4.4
+scikit-learn==1.6.1
+leidenalg==0.11.0
+igraph==1.0.0

@@ -19,7 +19,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cna_csv", required=True)
     ap.add_argument("--out_csv", required=True)
-    ap.add_argument("--min_var", type=float, default=0.05, help="Keep bins with variance >= this.")
+    ap.add_argument("--min_var", type=float, default=0.02, help="Keep bins with variance >= this.")
     ap.add_argument("--dtype", default="float32", choices=["float32", "float64"])
     args = ap.parse_args()
 
