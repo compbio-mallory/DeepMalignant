@@ -1,10 +1,11 @@
 #!/bin/bash
-#SBATCH --job-name=GBM_prev_eval
+#SBATCH --job-name=GBM_prev_eval_v2
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=16G
 #SBATCH --time=01:00:00
-#SBATCH --output=/gpfs/research/fangroup/pb25e/malignant/gr_revision1/logs/sensitivity_gse185269/eval_%A_%a.out
-#SBATCH --error=/gpfs/research/fangroup/pb25e/malignant/gr_revision1/logs/sensitivity_gse185269/eval_%A_%a.err
+#SBATCH --output=/gpfs/research/fangroup/pb25e/malignant/gr_revision1/logs/sensitivity_gse185269/eval_v2_%A_%a.out
+#SBATCH --error=/gpfs/research/fangroup/pb25e/malignant/gr_revision1/logs/sensitivity_gse185269/eval_v2_%A_%a.err
+#SBATCH --partition=genacc_q
 
 set -euo pipefail
 
@@ -23,10 +24,10 @@ RID=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" \
 
 test -n "$RID"
 
-PFX="$EXP/runs/$RID/deepmalignant"
-TAG=autocall2_fullCNA_centerNone_v1
+PFX="$EXP/runs_v2/$RID/deepmalignant"
+TAG=autocall2_tied
 
-EVAL="$EXP/runs/$RID/evaluation.json"
+EVAL="$EXP/runs_v2/$RID/evaluation.json"
 META="${PFX}.${TAG}.meta.json"
 
 export OMP_NUM_THREADS=2
@@ -62,7 +63,7 @@ if [[ -e "$META" ]]; then
 else
     cd "$ROOT"
 
-    "$PYBIN" -u auto_call_tumor_clusters_unsup_v2.py \
+    "$PYBIN" -u $REV/v2_model/auto_call_tumor_clusters.py \
       --cna_csv "$FULL_CNA" \
       --names_txt "${PFX}.cells.txt" \
       --labels_tsv "${PFX}.labels.tsv" \

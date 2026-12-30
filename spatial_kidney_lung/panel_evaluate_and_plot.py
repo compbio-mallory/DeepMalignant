@@ -27,7 +27,7 @@ BASE = ROOT / "gr_revision1/results/visium_r3q6" / SAMPLE
 SOURCE = (
     ROOT / "datasets/visium_r3q6/tls_kidney_lung/extracted/TLS_VISIUM_USZ/10x_Visium" / SECTION / "spatial"
 )
-OUT = BASE / "evaluation"
+OUT = BASE / "evaluation_v2"
 OUT.mkdir(parents=True, exist_ok=True)
 
 METHODS = [
@@ -59,7 +59,7 @@ def validate_predictions(df, name):
 
 
 def load_gmm(folder):
-    prefix = BASE / folder / "run_public_gmm"
+    prefix = ROOT / "gr_revision1/results/visium_v2" / {"deepmalignant": "v2", "deepmalignant_constant": "v2const"}[folder] / SAMPLE / "seed_42" / "run.autocall2_centerNone_v1"
 
     cells = pd.read_csv(
         str(prefix) + ".per_cell.tsv", sep="\t"

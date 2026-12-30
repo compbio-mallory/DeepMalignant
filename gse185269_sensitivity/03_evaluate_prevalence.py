@@ -20,7 +20,7 @@ from sklearn.metrics import (
 ROOT = Path("/gpfs/research/fangroup/pb25e/malignant")
 EXP = ROOT / "gr_revision1/results/sensitivity_gse185269/prevalence_v1"
 
-TAG = "autocall2_fullCNA_centerNone_v1"
+TAG = "autocall2_tied"
 
 
 def main():
@@ -29,7 +29,7 @@ def main():
     args = ap.parse_args()
 
     rid = args.run_id
-    run_dir = EXP / "runs" / rid
+    run_dir = EXP / "runs_v2" / rid
     prefix = run_dir / f"deepmalignant.{TAG}"
 
     truth_path = EXP / "truth" / f"{rid}.truth.tsv"

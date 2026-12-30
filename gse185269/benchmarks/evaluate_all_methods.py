@@ -15,11 +15,11 @@ from sklearn.metrics import (
 
 ROOT = Path("/gpfs/research/fangroup/pb25e/malignant")
 BASE = ROOT / "gr_revision1/results/gse185269"
-OUT = BASE / "benchmarks/comparison"
+OUT = BASE / "benchmarks/comparison_v2"
 OUT.mkdir(parents=True, exist_ok=True)
 
 METHODS = {
-    "DeepMalignant": BASE / "evaluation",
+    "DeepMalignant": BASE / "evaluation_v2" / "seed_42",
     "scMalignantFinder": BASE / "benchmarks/scmalignantfinder",
     "Ikarus": BASE / "benchmarks/ikarus",
     "PreCanCell": BASE / "benchmarks/precancell",
@@ -299,7 +299,7 @@ merged_predictions.to_csv(
 dm = overall_df.set_index("method").loc["DeepMalignant"]
 assert (
     int(dm.TN), int(dm.FP), int(dm.FN), int(dm.TP)
-) == (424, 26, 34, 359)
+) == (449, 1, 55, 338)
 
 print("\n=== CONSOLIDATED BENCHMARK ===")
 print(

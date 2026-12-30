@@ -25,7 +25,7 @@ ROOT = Path("/gpfs/research/fangroup/pb25e/malignant")
 
 INPUT = (
     ROOT / "gr_revision1/results/gse185269/"
-    "benchmarks/comparison/"
+    "benchmarks/comparison_v2/"
     "GSE185269_all_methods_metrics.tsv"
 )
 
@@ -265,7 +265,7 @@ fig.subplots_adjust(
 # Save publication-quality figures
 # -----------------------------------------------
 
-stem = OUT / "GSE185269_orthogonal_DNA_benchmark_six_methods"
+stem = OUT / "GSE185269_orthogonal_DNA_benchmark_six_methods_v2"
 
 for extension in ["png", "pdf", "svg"]:
     path = stem.with_suffix("." + extension)

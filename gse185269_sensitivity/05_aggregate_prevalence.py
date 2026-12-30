@@ -7,7 +7,7 @@ import pandas as pd
 
 ROOT = Path("/gpfs/research/fangroup/pb25e/malignant")
 EXP = ROOT / "gr_revision1/results/sensitivity_gse185269/prevalence_v1"
-OUT = EXP / "summary"
+OUT = EXP / "summary_v2"
 OUT.mkdir(parents=True, exist_ok=True)
 
 manifest = pd.read_csv(
@@ -20,7 +20,7 @@ statuses = []
 
 for row in manifest.itertuples(index=False):
     rid = row.run_id
-    path = EXP / "runs" / rid / "evaluation.json"
+    path = EXP / "runs_v2" / rid / "evaluation.json"
 
     if not path.is_file():
         statuses.append({
