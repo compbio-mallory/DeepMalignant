@@ -1,36 +1,61 @@
 # Analysis code for the DeepMalignant manuscript
 
-This folder contains the custom scripts used to produce the results in
+Custom scripts used to produce the results in:
 
 > Bhattarai P, Yuan W, Chi H, Zhou XM, Mallory X. *Multi-modality Graph Representation Learning for Malignant Cell Identification from scRNA-seq using DeepMalignant.*
 
-The scripts below reproduce the benchmarks, validation, sensitivity, and interpretation analyses reported in the paper and its Supplementary Information (SI).
+The DeepMalignant method itself is in the `main` branch. Input data are not included; their sources are listed in the manuscript's Data availability section. Paths in the scripts point to our cluster and must be changed to local paths before running. Each folder contains Python/R scripts together with the slurm files holding the exact commands and parameters used.
 
-Input data are not included. Sources are listed in the manuscript's Data availability section.
+## Model version
 
-## Folder overview
+All reported DeepMalignant results were produced with the code in `v2_model/`:
 
-| Folder | Contents | Paper items |
-|---|---|---|
-| `original_pipeline/` | The exact preprocessing, graph construction, training, malignant-cluster calling, and evaluation scripts used to generate the benchmark results. The repository root holds a cleaned release of the same method. | Methods; all DeepMalignant results |
-| `benchmark_runs/` | Per-sample DeepMalignant runs on the five scRNA-seq datasets (Gao, Qian, Lee, Moncada, Olalekan). | Fig. 2, Fig. 3A, Table 1, Table S10, Dataset S1 |
-| `benchmarks/` | Wrapper, run, and evaluation scripts for the competing methods (scMalignantFinder, PreCanCell, Cancer-Finder, ikarus). The tools themselves are installed from their original sources. | Fig. 2, Fig. 3A, SI Sec. 2 |
-| `figures/` | Plotting scripts for the scRNA-seq benchmark and the Moncada PDAC analysis. | Fig. 2, Fig. 3, Fig. S1 |
-| `gse185269/` | Validation against DNA-derived clone annotations in the scONE-seq glioblastoma dataset, including runs of all six methods, evaluation, and runtime/memory measurement. | Fig. 4, Table 2, Table S2 |
-| `gse185269_sensitivity/` | Sensitivity analyses on GSE185269: malignant-cell prevalence subsampling, joint vs. expression-only vs. CNA-only representations, CNA burden vs. sequencing depth, and reduced CNA contrast. | SI Sec. 4–5, Fig. S11, Tables S4–S7 |
-| `cna_method_sensitivity/` | DeepMalignant with CNA profiles from CopyKAT, infercna, and inferCNVpy. | SI Sec. 4.1, Table S3 |
-| `hyperparameter_tuning/` | Tuning of hidden dimensions, attention heads, and learning rate on the Gao samples. | SI Sec. 1, Fig. S2 |
-| `sensitivity_k_p/` | Grid sweep over the CNA kNN size *k* and sharpening exponent *p* on the Gao samples. | SI Sec. 1.1, Table S1 |
-| `ablation/` | Five-seed ablation on Moncada PDAC_A and PDAC_B: full model, constant edge weights, expression-only, and feature ablation. | Table 3 |
-| `attribution/` | Gene–embedding correlation analysis and selection of top correlated genes. | Fig. S3, Dataset S2, Table 3 (feature ablation) |
-| `perturbation/` | Pathway and CNA perturbation scores (V-measure) and the matched-size random null model, with the cancer hallmark gene sets in `signatures/`. | Fig. 7 |
-| `spatial_dcis/` | DeepMalignant on the DCIS1 and DCIS2 Visium samples, comparison plots, and COMMOT cell–cell communication analysis. | Fig. 5, Fig. 6, Fig. S4 |
-| `spatial_crc/` | Six pathologist-annotated colorectal cancer Visium sections (Valdeolivas et al. 2024): input preparation, CNA inference, all methods, evaluation, and figures. | SI Sec. 6.1, Table S8, Figs. S5–S8 |
-| `spatial_kidney_lung/` | Kidney (KC3) and lung (LC2) FFPE Visium sections (Zenodo 14620362): same workflow as `spatial_crc/`. | SI Sec. 6.2, Table S9, Figs. S9–S10 |
-| `envs/` | Python environment specification. | — |
+- **Attention:** β = softmax of the attention scores over the CNA neighbors; α = A·β, with no renormalization.
+- **Caller:** `auto_call_tumor_clusters_unsup_v2_tied.py`, a two-component Gaussian mixture with shared variance on the cluster-median log(1 + mean|CNA|), with refinement of large ambiguous clusters and of the largest normal cluster.
 
-## Running the scripts
+Where both an older folder and a `_v2` folder exist, the `_v2` scripts produced the reported results. The older folder is kept for the steps the two share, such as input preparation, competing-method runs and gene sets.
 
- Each folder contains Python/R scripts and a `slurm/` subfolder (or `.slurm`/`.sbatch` files) with the exact commands and parameters used. Paths should be changed to local paths before running.
+Default settings:
 
-Settings used for all reported DeepMalignant results: CNA bins filtered at variance ≥ 0.02; CNA kNN graph with *k* = 20 and *p* = 4; hidden dimensions (64, 16), one attention head, learning rate 10⁻³; Leiden clustering of the latent space; malignant clusters called by a two-component Gaussian mixture on cluster-median CNA burden **without per-segment centering** (`--center_mode none`).
+| Setting | Value |
+|---|---|
+| CNA bin variance threshold | ≥ 0.02 |
+| CNA graph | kNN with *k* = 20, *p* = 4 |
+| Hidden dimensions | (64, 16) |
+| Attention heads | 1 |
+| Learning rate | 10⁻³ |
+| Epochs | 1000 |
+| Clustering | Leiden, resolution 2.0 |
+| Caller | `--center_mode none`, `--min_cluster_size_refine 500` (800 for large samples), `--ambig_delta 0.12`, `--max_refine_clusters 3` |
+
+Five seeds were used: 42–46.
+
+## Where each result comes from
+
+| Paper item | Folders |
+|---|---|
+| Methods: model and malignant-cluster calling | `v2_model/`, with preprocessing and graph construction in `original_pipeline/` |
+| Fig. 2; Supplemental Table S1; Supplemental Data S1 | `benchmark_runs_v2/` (DeepMalignant), `benchmarks/` (scMalignantFinder, PreCanCell, Cancer-Finder, ikarus), `figures/plot_fig2_revised_four_panels.py` |
+| Fig. 3A–B | `figures/plot_moncada_radar.py`, `figures/plot_moncada_genome_expression_heatmap.py` |
+| Fig. 3C–D | `moncada_krt19/` |
+| Table 2 (ablation) | `ablation_v2/` (trainer variants in `ablation/`) |
+| Supplemental Fig. S10 (gene–embedding correlation) | `attribution/`, `attribution_v2/` |
+| Fig. 4A–C; Supplemental Table S2 | `gse185269/` (inputs, CopyKAT, competing methods), `gse185269_v2/` (DeepMalignant, evaluation, figure), `cna_method_sensitivity_v2/run_findmalignant_gse185269.R` (inferCNA classifier) |
+| Fig. 4D; Supplemental Sec. S2.1 (prevalence) | `gse185269_sensitivity/01_prepare_prevalence.py`, `gse185269_sensitivity_v2/` (95% and 97% subsets, training, evaluation, plots) |
+| Fig. 4E; Supplemental Sec. S2.2 (CNA inference methods) | `cna_method_sensitivity/` (inferCNA, inferCNVpy inputs), `cna_method_sensitivity_v2/` |
+| Supplemental Sec. S3.1; Tables S3–S4 | `gse185269_sensitivity_v2/arms_v2/` |
+| Supplemental Sec. S3.2; Table S5 | `gse185269_sensitivity_v2/arms_v2/05_signal_attenuation_v2.py` |
+| Supplemental Sec. S4; Table S6 (runtime, memory) | elapsed time and peak memory taken from slurm accounting: `sacct -j <jobid> --format=JobID,JobName,Elapsed,MaxRSS,AllocCPUS` |
+| Fig. 5; Supplemental Fig. S3 | `spatial_dcis/` (`v2_visium_seed42.slurm`, `v2_dcis_5seeds.slurm`, `v2const_dcis_5seeds.slurm`, `plot_dcis_6panel_v2.py`, `plot_visium_v2_panels.py`) |
+| Fig. 6; Supplemental Sec. S6; Table S9 | `spatial_dcis/` (`run_commot.py`, `make_deepmalignant_labels_v2.py`, `rebuild_dcis2_groups.py`, `dcis2_distance_matched.py`, `dcis2_fibroblast_mif.py`, `dcis2_fig6_*.py`) |
+| Supplemental Sec. S5.1; Table S7; Figs. S4–S7 | `spatial_crc/` (see `PROTOCOL.md`; final evaluation in `panel_evaluate_and_plot_v2.py`) |
+| Supplemental Sec. S5.2; Table S8; Figs. S8–S9 | `spatial_kidney_lung/` (see `PROTOCOL.md`; final evaluation in `panel_evaluate_and_plot_v2.py`) |
+| Supplemental Sec. S7; Fig. S2 | `near_diploid/` |
+| Fig. 7; Supplemental Table S10 | `perturbation/signatures/` (gene sets), `perturbation_v2/` (scores, matched-size null, z-test `ztest_null_v2.py`, figure) |
+| Supplemental Sec. S8; Fig. S11 | `hyperparameter_tuning/`, `hyperparameter_tuning_v2/` |
+| Supplemental Sec. S8.1; Table S11 | `sensitivity_k_p/`, `sensitivity_k_p_v2/` |
+| Supplemental Fig. S1 | `figures/plot_all_gene_umap_ground_truth.py` |
+
+## Environments
+
+`envs/environment_deepmalignant.yml` and `envs/requirements_deepmalignant_pinned.txt` record the environment used for DeepMalignant: Python 3.9, TensorFlow 2.6.2. The competing methods and the CNA inference tools were installed from their original sources, at the versions given in Supplemental Sec. S1.
